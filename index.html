@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qiro’at</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#14564a">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--hijau:#14564a;--latar:#e6eee9;--kertas:#fff;--tinta:#17231f;--pudar:#64756e;--emas:#c59b2d}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--latar:#0f1a17;--kertas:#1b2a26;--tinta:#e7efeb;--pudar:#93a69e}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{font:16px/1.5 system-ui,sans-serif;background:var(--latar);color:var(--tinta)}
+#app{height:100%;height:100dvh;display:flex;flex-direction:column;max-width:680px;margin:auto}
+header{background:var(--hijau);color:#fff;display:flex;gap:6px;align-items:center;padding:8px 12px}
+h1{font:700 24px Amiri,serif;margin:0 auto 0 0}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;padding:6px 8px;border-radius:8px}
+input,textarea{font:inherit;color:var(--tinta);background:var(--kertas);border:1px solid var(--pudar);border-radius:10px;padding:8px 10px;min-width:0}
+#cari{margin:8px}
+#pin{display:flex;gap:10px;align-items:center;text-align:left;background:var(--kertas);border-left:6px solid var(--emas);border-radius:0;padding:8px 12px}
+#pin img{width:56px;height:56px;object-fit:cover;border-radius:6px}
+#pin span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#daftar{flex:1;overflow-y:auto;padding:10px}
+.p{background:var(--kertas);border-radius:14px 14px 4px 14px;padding:8px 10px;margin:0 0 10px auto;width:fit-content;max-width:88%;overflow-wrap:anywhere;white-space:pre-wrap}
+.p img{display:block;width:260px;max-width:100%;min-height:80px;border-radius:8px;cursor:zoom-in}
+.kutip{border-left:3px solid var(--emas);padding-left:8px;color:var(--pudar);font-size:14px}
+.bawah{display:flex;gap:2px;justify-content:flex-end;align-items:center;font-size:12px;color:var(--pudar)}
+.galeri{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-content:start}
+.galeri img{width:100%;aspect-ratio:3/4;object-fit:cover}
+#draf{background:var(--kertas);padding:6px 12px;font-size:14px;display:flex;gap:8px;align-items:center}
+#draf span{margin-right:auto}#draf img{height:70px;border-radius:6px}
+footer{display:flex;gap:4px;padding:8px;align-items:flex-end}
+textarea{flex:1;resize:none;max-height:140px}
+#kirim{background:var(--hijau);color:#fff}
+#penuh{position:fixed;inset:0;background:#000;overflow:auto;z-index:2}
+#penuh img{width:100%}#penuh img.besar{width:250%}
+#tutup{position:fixed;top:8px;right:8px;background:var(--hijau);color:#fff}
+#masuk{margin:auto;padding:24px;display:flex;flex-direction:column;gap:12px;max-width:320px;text-align:center}
+#masuk button{background:var(--hijau);color:#fff}
+</style></head><body>
+<form id="masuk" hidden><h1>Qiro’at</h1><label for="kode">Masukkan kode rahasia</label><input id="kode" type="password" required><button>Buka</button><div id="salah" role="alert"></div></form>
+<div id="app" hidden>
+<header><h1>Qiro’at</h1><button id="bCari">Cari</button><button id="bGaleri">Galeri</button><button id="bHapus">Hapus semua</button></header>
+<input id="cari" type="search" placeholder="Cari catatan" hidden>
+<button id="pin" hidden></button>
+<main id="daftar"></main>
+<div id="draf" hidden></div>
+<footer>
+<button id="bKamera" aria-label="Ambil foto">📷</button><button id="bLampir" aria-label="Lampirkan gambar atau PDF">📎</button>
+<textarea id="teks" rows="1" placeholder="Tulis catatan"></textarea><button id="kirim">Kirim</button>
+</footer>
+<input id="kamera" type="file" accept="image/*" capture="environment" hidden>
+<input id="lampir" type="file" accept="image/*,application/pdf" hidden>
+</div>
+<div id="penuh" hidden><img alt="Foto halaman"><button id="tutup">Tutup</button></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script><script src="db.js"></script><script src="app.js"></script>
+</body></html>
