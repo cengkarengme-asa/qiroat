@@ -1,8 +1,9 @@
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 let pesan = JSON.parse(localStorage.getItem('pesan') || '[]');
-let antre = [], draf = null, balas = null, galeri = false, sibuk = false;
+let antre = [], draf = null, balas = null, sibuk = false;
 const url = {};
+let lengket = true;
 
 const el = (tag, isi, kelas) => { const e = document.createElement(tag); if (isi) e.textContent = isi; if (kelas) e.className = kelas; return e; };
 const tombol = (t, f) => { const b = el('button', t); b.type = 'button'; b.onclick = f; return b; };
@@ -30,18 +31,10 @@ function img(m) {
 
 function tampil(keBawah) {
   const list = semua(), q = $('cari').value.toLowerCase(), d = $('daftar');
-  const foto = list.filter(gambar).pop();
-  $('pin').hidden = !foto;
-  if (foto) {
-    $('pin').replaceChildren(img(foto), el('span', `Posisi terakhir, ${waktu(foto.dibuat)}. ${foto.teks || ''}`));
-    $('pin').querySelector('img').onclick = null;
-    $('pin').onclick = async () => { $('penuh').querySelector('img').src = await alamat(foto); $('penuh').hidden = false; };
-  }
   const posisi = d.scrollTop;
-  d.className = galeri ? 'galeri' : '';
-  if (galeri) d.replaceChildren(...list.filter(gambar).reverse().map(img));
-  else d.replaceChildren(...list.filter(m => `${m.teks || ''} ${m.nama || ''}`.toLowerCase().includes(q)).map(kartu));
+  d.replaceChildren(...list.filter(m => `${m.teks || ''} ${m.nama || ''}`.toLowerCase().includes(q)).map(kartu));
   if (!d.children.length) d.append(el('p', q ? 'Tidak ada catatan yang cocok.' : 'Foto halaman terakhir Anda, lalu kirim.'));
+  lengket = keBawah;
   d.scrollTop = keBawah ? d.scrollHeight : posisi;
 }
 
@@ -162,9 +155,8 @@ $('bHapus').onclick = async () => {
   await sinkron();
   try { await buang(semua()); } catch { alert('Belum semua terhapus. Coba lagi.'); }
 };
-$('bCari').onclick = () => { $('cari').hidden = !$('cari').hidden; $('cari').value = ''; galeri = false; $('bGaleri').textContent = 'Galeri'; tampil(); $('cari').focus(); };
-$('cari').oninput = () => { galeri = false; tampil(); };
-$('bGaleri').onclick = () => { galeri = !galeri; $('bGaleri').textContent = galeri ? 'Obrolan' : 'Galeri'; tampil(!galeri); };
+$('bCari').onclick = () => { $('cari').hidden = !$('cari').hidden; $('cari').value = ''; tampil(); $('cari').focus(); };
+$('cari').oninput = () => tampil();
 $('bKamera').onclick = () => $('kamera').click();
 $('bLampir').onclick = () => $('lampir').click();
 for (const id of ['kamera','lampir']) $(id).onchange = e => { pilih(e.target.files[0]); e.target.value = ''; };
@@ -189,3 +181,8 @@ window.addEventListener('online', sinkron);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('app').hidden) sinkron(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 if (localStorage.getItem('masuk')) mulai(); else $('masuk').hidden = false;
+
+// Tetap di paling bawah walaupun foto baru selesai dimuat
+const daftar = $('daftar');
+daftar.onscroll = () => lengket = daftar.scrollHeight - daftar.scrollTop - daftar.clientHeight < 80;
+daftar.addEventListener('load', () => { if (lengket) daftar.scrollTop = daftar.scrollHeight; }, true);
